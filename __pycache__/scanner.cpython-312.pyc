@@ -1,0 +1,300 @@
+Ë
+    î"k’"  ã            	       óö   — d dl Z d dlZd dlZd dlZd dlZd dlZd dlZd dl Zd dl	m	Z	m
+Z
+ d dl
+mZ d dl
+mZ  ed«      Ze j                   d   Ze j                   d    e j                   d   cZZd	e› d
+d
+œZdZ e e j.                  d
+d«      «      Z e j.                  d«      dk(  Zd„ Zd„ Zd„ Zefd„Zd„ Z e e j.                  dd«      «      Z e e j.                  dd«      «      Z  e j.                  dd«      jC                  d«      Z" e e j.                  dd«      «      Z# e$ e j.                  dd «      «      Z%i Z&d!„ Z'd"„ Z(d#„ Z)dHd$„Z*d%„ Z+d&„ Z,d'„ Z-d(„ Z.e/d)k(  r} e0d*«      D  cg c]C  } | jc                  «       sŒ| je                  d+«      rŒ&| jc                  «       jg                  «       ‘ŒE c} Z4 ee4«      \  Z5Z6e6r	 e7d,e6«       e#d-k  r0e&jq                   e(e5«      «        e7d. e9e&«      «       e&s e7d/«        e j.                  d0«      Z: e;«       d d cZ<Z=Z>e:s³ e«       Z?es‰e?j                  «       d1kD  s] e	e?j‚                  e?j„                  e?j†                  d2d3«      e?cxk  r- e	e?j‚                  e?j„                  e?j†                  d4d5«      k  sn  e7d6«        ejˆ                  «         e7d7 e.e5e<«      «        ejˆ                  «         eEe$e:jC                  d8«      «      \  ZFZG e j.                  d9«      dk(  r e+d: e9e5«      › d;«       	  e«       Z?e?j‘                  eFeGd d ¬=«      ZI e-e?«      ZJeJeIk\  se?j                  «       d1kD  rnd ej–                   eLd eJ e
+d3¬>«      z    e«       z
+  j›                  «       «      «       	 e= e.e5e<«      z
+  Z=e>d-z
+  Z> e7 e«       d?›d@e>› dAe=› d<¬B«       Œ¡ e j.                  dD«      dk(  r e+dEe>› dFe=› dG«       yyyc c} w # eN$ rZO e7dCeOd<¬B«       Y dZO[OŒBdZO[Oww xY w)Ié    N)ÚdatetimeÚ	timedelta)ÚZoneInfo)ÚThreadPoolExecutorzAsia/KolkataÚUPSTOX_TOKENÚTG_TOKENÚ TG_CHATz Bearer zapplication/json)Ú
+AuthorizationÚAccepté   Ú
+VORTEX_ZONEz0.15Ú	TEST_MODEÚ1c                  óT   — t        j                  t        «      j                   d ¬«      S )N)Útzinfo)r   ÚnowÚISTÚ replace© ó    ú+/home/claude/vortex-dema-scanner/scanner.pyr   r      s   € ”(—,‘,œsÓ#×+Ñ+°4Ð+Ó8Ð
+8r   c                 óŽ  — t        j                  dd¬«      j                  }t         j                  t
+        j                  |«      «      }|D ci c]5  }|j                  d«      dk(  sŒ|j                  d«      d k(  sŒ-|d   |d	   “Œ7 }}| D ci c]
+  }||v sŒ|||   “Œ c}| D cg c]	  }||vsŒ|‘Œ
+ c}fS c c}w c c}w c c}w )
+NzGhttps://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gzé<   )Ú timeoutÚ segmentÚNSE_EQÚinstrument_typeÚEQÚtrading_symbolÚinstrument_key) ÚrequestsÚgetÚ contentÚjsonÚloadsÚgzipÚ
+decompress)Ú symbolsÚrawÚdataÚdÚmÚss         r   Ú	load_keysr.      sÎ   € Ü
+,‰,Ð`ÐjlÔ
+m×
+uÑ
+u€CÜ
+:‰:”d—o‘o cÓ*Ó
++€DØ;?ö  	F°aÀ1Ç5Á5ÈÓCSÐW_ÓC_Ðde×diÑdiÐj{Ód|ð  AEó  eEˆÐ
+Ñ	˜aÐ 0Ñ1Ñ	1ð  	F€Að  	FØ$Ö
+/˜¨¨QªˆAˆq‰t‰GÒ
+/¸WÖ1S¸ÈÐQRÊ
+²!Ò1SÐ
+SÐSùò 	FùÚ
+/ùÒ1Ss*   ÁB8Á(B8Á=
+B8Â	B=ÂB=Â&	CÂ0Cc                 óf  — t        «       j                  «       t        «       j                  «       t        d¬«      z
+  }}g }d| › d|› d|› d| › d fD ]Q  }t         j                  |t
+        d¬	«      j
+                  «       }||j	                  d
+i «      j	                  d
+g «      z
+  }ŒS t        j                  |g d¢¬
+«      }|j                  r|S t        j                  |d   d¬«      j                  j                  t        «      j                  j                  d «      |d<   |j                  d«      j!                  d«      j#                  «       }|j%                  ddd¬«      j'                  ddddddœ«      j)                  «       }t*        s'||j,                  t        d¬«      z   t        «       k     S |S )Né   ©Údaysú,https://api.upstox.com/v2/historical-candle/z	/1minute/ú/z5https://api.upstox.com/v2/historical-candle/intraday/z/1minuteé   ©Ú headersr   r*   Ú candles) ÚtÚoÚhÚlÚcÚvÚoi)Ú columnsr9   T)ÚutcÚ10minÚ	start_dayÚ 9h15min)ÚoriginÚoffsetÚfirstÚmaxÚminÚlastÚsum)r:   r;   r<   r=   r>   é
+   ©Ú minutes)r   Údater   r!   r"   ÚHDRr$   ÚpdÚ	DataFrameÚemptyÚ
+to_datetimeÚdtÚ
+tz_convertr   Ú
+tz_localizeÚdrop_duplicatesÚ	set_indexÚ
+sort_indexÚresampleÚaggÚdropnaÚTESTÚindex) ÚkeyÚtoÚfrmÚrowsÚurlÚrÚdfs           r   Ú
+candles_10mrg      s~  € Ü‹ej‰j‹lœC›EŸJ™J›L¬9¸!Ô+<Ñ<ˆ€BØ
+
+€DØ>¸s¸eÀ9ÈRÈDÐPQÐRUÐQVÐWØGÈÀuÈHÐUðWò 5ˆäL‰L˜¤c°2Ô6×;Ñ;Ó=ˆØ—‘f˜bÓ!×%Ñ% i°Ó4Ñ4‰ð 5ô 
+‰dÒ$BÔ	C€BØ 	‡x‚x˜Ün‰n˜R ™W¨$Ô/×2Ñ2×=Ñ=¼cÓB×EÑE×QÑQÐRVÓW€B€sGØ	
+×	Ñ	˜CÓ	 ×	*Ñ	*¨3Ó	/×	:Ñ	:Ó	<€BØ	
+‰W [¸ˆÓ	C×	GÑ	GØ
+˜ 5¨V¸Ñ>ó
+@ß@FÁÃð  õ AEˆ2ˆbh‰hœ¨2Ô.Ñ.´#³%Ñ7Ñ
+8ÐLÈ"ÐLr   c                  ó   — | j                   | j                  j                  «       z
+  j                   «       }| j                  | j                   j                  «       z
+  j                   «       }t	        j
+                  | j                   | j                  z
+  | j                   | j                  j                  «       z
+  j                   «       | j                  | j                  j                  «       z
+  j                   «       gd¬«      j                  d¬«      }|j                  |«      j                  «       |j                  |«      j                  «       z
+  |j                  |«      j                  «       |j                  |«      j                  «       z
+  fS )Né   )Úaxis)
+r;   r<   ÚshiftÚabsrQ   Úconcatr=   rH   Ú rollingrK   )rf   ÚnÚvmpÚvmmÚtrs        r   Úvortexrs   &   s  € Ø
+
+4‰4"—$‘$—*‘*“,Ñ
+×
+#Ñ
+#Ó
+%€C¨b¯d©d°R·T±T·Z±Z³\Ñ.A×-FÑ-FÓ-H sÜ	
+‰B—D‘D˜Ÿ™‘I §¡ R§T¡T§Z¡Z£\Ñ 1×6Ñ6Ó8¸2¿4¹4ÀÇÁÇ
+Á
+ÃÑ;L×:QÑ:QÓ:SÐTÐ[\Ô	]×	aÑ	aÐghÐ	aÓ	i€BØ
+;‰;q‹>×
+Ñ
+Ó
+ §
+¡
+¨1£
+× 1Ñ 1Ó 3Ñ
+3°S·[±[À³^×5GÑ5GÓ5IÈ"Ï*É*ÐUVË-×J[ÑJ[ÓJ]Ñ5]Ð
+]Ð]r   c                 ó’   — | j                  |d¬«      j                  «       }d|z  |j                  |d¬«      j                  «       z
+  S )NF)ÚspanÚadjusté   )ÚewmÚmean)r-   ro   Úes      r   Údemar{   +   sB   € Ø	‰1˜UˆÓ#×(Ñ(Ó*€AØ
+ˆQ‰3—‘˜A eÓ,×1Ñ1Ó3Ñ
+3Ð3r   ÚVOL_MULTz1.5ÚMIN_RRz1.0ÚSIDESzBUY,SELLú,Ú MOM_TOPz0.3Ú
+DONCHIAN_TÚ20c                 ó.  — | \  }}	 t        «       j                  «       t        «       j                  «       t        d¬«      z
+  }}t         j                  d|› d|› d|› t
+        d¬ «      j
+                  «       }t        j                  |d   d	   D ci c]
+  }|d
+   |d
+   “Œ
+ c}«      j                  «       } t        | «      dk  r|d fS || j                  d
+   | j                  d   z
+  dz
+  fS c c}w # t        $ r}t        d||«       |d fcY d }~S d }~ww xY w)Ni®  r1   r3   z/day/r4   r5   r6   r*   r8   r   é   éý   éêÿÿÿiÿÿÿri   z mom ERR)r   rO   r   r!   r"   rP   r$   rQ   ÚSeriesrZ   ÚlenÚilocÚ	ExceptionÚprint)	ÚitemÚsymr`   ra   rb   re   Úxr=   rz   s	            r   Ú
+_daily_momr   6   s  € ØH€Cˆð 3Ü“%—*‘*“,¤£§
+¡
+£¬y¸cÔ/BÑ BˆCˆÜL‰LÐGÈÀuÈEÐRTÐQUÐUVÐWZÐV[Ð\ÔfiÐsuÔv×{Ñ{Ó}ˆÜI‰I¨1¨V©9°YÑ+?Ö@ aq˜‘t˜Q˜q™T‘zÒ@ÓA×LÑLÓNˆÜ
+ˆq‹6CŠ<  T 	Ð)ØA—F‘F˜3‘K !§&¡&¨¡,Ñ.°Ñ2Ð2Ð2ùò Aøô ò 3Ü
+ˆi˜˜aÔ ¨¨d¨Õ"2ûð3ús6   ‡B	C0 ÂC+Â &C0 Ã #C0 Ã+C0 Ã0	DÃ9DÄ	DÄDc                 ón  — t        d«      5 }|j                  t        | j                   «       «      D ci c]
+  \  }}|€Œ	||“Œ
+ }}}d d d «       t	        |j
+                  d¬«      }t
+        |«      D  ci c]!  \  }} | |t        dt        |«      dz
+  «      z
+  “Œ# c} }S c c}}w # 1 sw Y   Œ_xY wc c} }w )Né   T)r`   Ú reverseri   )	r   Úmapr   ÚitemsÚsortedr"   Ú	enumeraterH   rˆ   )ÚkeysÚexÚkr>   ÚvalsÚrankedÚir-   s           r   Úmomentum_ranksr   A   s¥   € Ü	˜AÓ	ð T "Ø!#§¡¬
+°D·J±J³LÓ!A×S™˜˜AÀQÁ]1‘ÐSˆÑS÷Tä
+D˜dŸh™h°Ô
+5€FÜ7@ÀÓ7H×
+I©t¨q°!ˆAˆq”3qœ#˜f›+¨™/Ó*Ñ*Ñ*Ó
+IÐIùó T÷Tð Tüó Js'   Œ(B%´
+B¿BÁB%Á5&B1ÂB%Â%B. c                 ó®  — | j                   j                  «       }| ||d   k     }|j                  ry ||j                   j                  «       |j                   j                  «       d   k(     }|j                  j	                  «       |j
+                  j
+                  «       |j                  j                  d   }}}||z   |z   dz
+  } | d| z  |z
+  d| z  |z
+  fS )Néÿÿÿÿé   rw   )	r_   Ú	normalizerS   r;   rH   r<   rI   r=   r‰   )rf   r+   ÚprevÚpÚHÚLÚCr=   s           r   Úpivotsr§   G   s·   € Ø
+‰×ÑÓ€AØ
+
+ˆa!B‘%‰i‰=€DØ 
+‡z‚z˜$ØˆTZ‰Z×
+!Ñ
+!Ó
+# t§z¡z×';Ñ';Ó'=¸bÑ'AÑ
+AÑB€AØc‰cg‰g‹i˜Ÿ™Ÿ™› A§C¡C§H¡H¨R¡Lˆ!€q€AØ	
+ˆQ‰‰a‰€AØ
+ˆa‰cA‰gq˜‘s˜Q‘wÐ
+Ðr   c                 óÒ  — t        | «      dk  ry t        | «      \  }}t        | j                  d«      t        | j                  d«      }}| j                  d   }t
+        s(t
+        «       |t        d¬«      z   z
+  t        d¬«      kD  ry d \  } }t        |j                  |    dz
+  «      t        k  }	| j                  j                  |   }
+d }
+|j                  | dz
+     |j                  | dz
+     k  rb|j                  |    |j                  |    kD  rC|	rA|j                  |    |j                  |    k  r"|j                  |   |j                  |   kD  rd	}
+n†|j                  | dz
+     |j                  | dz
+     k\  ra|j                  |    |j                  |    k  rB|	r@|j                  |    |j                  |    k\  r!|j                  |   |j                  |   k  rd
+}
+|
+r|
+t        vry t        j                  |«      }t        dk  r(t        r"||
+d	k(  r	|t        kD  s|
+d
+k(  r
+|dt        z
+  k  ry t        r]| j                  t        d
+z   
+ d }
+|
+d	k(  r|
+|
+j                   j#                  «       kD  sy |
+d
+k(  r|
+|
+j$                  j'                  «       k  sy t)        | «      }|sy |\  }}}| j*                  j                  |   t,        | j*                  j                  d
+d j/                  «       z  k\  }|
+d	k(  rzt'        | j$                  j                  |    | j$                  j                  |   «      }|}|
+|j                  |   kD  xr |
+|kD  xr ||
+cxkD  xr |kD  nc }|
+|kD  r
+||
+z
+  |
+|z
+  z
+  nd}nyt#        | j                   j                  |    | j                   j                  |   «      }|}|
+|j                  |   k  xr |
+|k  xr ||
+cxk  xr |k  nc }||
+kD  r
+|
+|z
+  ||
+z
+  z
+  nd}|r
+|r	|t0        k\  sy |
+||
+d|d›d|d›d|d›d| j*                  j                  |   | j*                  j                  d
+d j/                  «       z
+  d›|#dt'        |d|z
+  «      dz  d›d|dk  rdnd› z   fS dz   fS )Nr   rL   é#   rŸ   rM   é	   )éþÿÿÿrŸ   ri   ÚBUYÚSELLrw   r«   r†   r   zSL ú.2fz  | TGT z | RR z.1fz | vol xz
+ | mom top éd   z.0fz% g      à?Ú winnersÚlosersÚ )rˆ   rs   r{   r=   r_   r^   r   r   rl   r‰   r
+   r~   ÚMOMr"   r€   Ú DONCH_Tr;   rH   r<   rI   r§   r>   r|   ry   r}   )rf   r   ÚvpÚvmÚd10Úd35rJ   ro   Ún1ÚnearÚpxÚsideÚprÚpriorÚpvr¦   ÚRÚSÚvol_okÚstopÚtargetÚokÚrrs                          r   ÚcheckrÇ   P   sp  € Ü 
+ˆ2ƒw‚|˜DÜ
+B‹ZF€Bˆ¤D¨¯©¨r£N´D¸¿¹¸r³N˜c˜Ø
+
+8‰8B‰<€DÝ
+”S“U˜d¤Y°rÔ%:Ñ:Ñ;¼yÐQRÔ?SÒSÐ\`ØE€A€rÜ
+ˆrw‰wq‰z˜A‰~Ó
+¤+Ñ
+-€DØ	
+‰‰2‰€BØ
+€DØ 	‡wwˆq‰s|r—w‘w˜q ™s‘|Ò #¨¯ © °©
+°R·W±W¸Q±ZÒ(?ÁDØ
+8‰8A‰;˜#Ÿ(™( 1™+Ò
+%¨#¯(©(°2©,¸¿¹À"¹Ò*EÈeÁtØ	
+‰1‘‰˜Ÿ™  1¡™Ò	%¨"¯'©'°!©*°r·w±w¸q±zÒ*AÁdØ
+X‰Xa‰[˜CŸH™H Q™KÒ
+'¨C¯H©H°R©L¸3¿8¹8ÀB¹<Ò,GÐPVÈÙ
+4œuÑ$¨TÜ	‰‹€BÜ ‚{•sØ
+
+ˆ:˜$ %š-¨B´ªL¸dÀfºnÐQSÐVWÔZaÑVaÒQaÐkoÝ Ø— ‘ œ' A™+˜ rÐ*ˆØ
+5Š=  e§g¡g§k¡k£mÒ!3¸DØ
+6Š> " u§w¡w§{¡{£}Ò"4¸Tä	‹€BÙ
+
+dØG€A€qˆ!Ø
+T‰TY‰Yr‰]œh¨¯©¯©°3°rÐ):×)?Ñ)?Ó)AÑAÑ
+A€FØ 
+ˆu‚}Ü2—4‘4—9‘9˜Q‘< §¡§¡¨2¡Ó/ˆ¸!°Ø
+#—(‘(˜2‘,Ñ
+Ò
+@ 2¨¡6Ò
+@¨f°rÖ.@¸DÔ.@ˆØ,.°ªIˆfr‰k˜b 4™iÒ
+(¸1‰ä2—4‘4—9‘9˜Q‘< §¡§¡¨2¡Ó/ˆ¸!°Ø
+#—(‘(˜2‘,Ñ
+Ò
+@ 2¨¡6Ò
+@¨f°rÖ.@¸DÔ.@ˆØ,0°2ªIˆb6‰k˜d R™iÒ
+(¸1ˆÙ‘6˜b¤Fšl°DØ
+r˜S  c 
+¨'°&¸°¸VÀBÀsÀ8È8ÐTV×TXÑTX×T]ÑT]Ð^`ÑTaÐbd×bfÑbf×bkÑbkÐloÐprÐbs×bxÑbxÓbzÑTzÐ{~ÐSð  Að  SUð  Sað  GRô  SVð  WYð  [\ð  ]_ñ  [_ó  S`ð  adñ  Sdð  ehð  Rið  ikð  y{ð  }ò  yñ  luð  EMð  kNð  EOñ  jð  jð  jð  giñ  jð  jð  jr   c                 óR   — t        j                  dt        › dt        | dœd¬«       y )Nzhttps://api.telegram.org/botz/sendMessage)Ú chat_idÚtextr5   )r*   r   )r!   ÚpostÚTG_TOKr	   )Úmsgs    r   ÚtgrÎ   u   s$   € Ü‡MMÐ0´°¸ÐEÔX_ÐilÑLmÐwyÖzr   c                 ó’   — | \  }}	 t        t        |«      |«      }|r|g|¢­S d S # t        $ r}t         d||«       Y d }~y d }~ww xY w)NÚERR)rÇ   rg   rŠ   r‹   )rŒ   r   r`   Úresrz   s        r   ÚscanrÒ   x   sR   € ØH€Cˆð*Ü”K Ó$ cÓ*ˆÙ!ˆ{c‰{Ð+ tÐ+øÜ
+ò *Ü
+ˆeS˜!Ô¤Tûð*ús   ‡& ¤& ¦	A¯
+AÁAc                 ó¸   — | j                  dddd¬«      }| |k  r|t        d¬«      z   S |t        dt        | |z
+  j                   «       d z  «      dz   z  ¬«      z   S )	Nrª   é   r   ©ÚhourÚminuteÚsecondÚ
+microsecondrL   rM   iX  ri   )r   r   ÚintÚ
+total_seconds)r9   Úopen_s     r   Ú
+next_closerÝ   €   s`   € Ø
+I‰I˜1 R°¸qˆIÓA€EØ ˆ5‚y˜¤°2Ô!6Ñ6Ð6Ø
+”9 R¬3°°E±	×/HÑ/HÓ/JÈcÑ/QÓ+RÐUVÑ+VÑ%WÔXÑ
+XÐXr   c                 ób  — t        d«      5 }|j                  t        | j                   «       «      D cg c]   }|sŒ|‘Œ	 }}d d d «       d}D ]N  \  }} }}	}
+|| |f|v rŒ|j	                  || |f«       |dz
+  }t
+        | dk(  rdnd› d | › d |› d|	d	›d
+|d
+›d|
+› 
+«       ŒP |S c c}w # 1 sw Y   ŒexY w)
+Nr‘   r   ri   r¬   u   ðŸŸ¢u   ðŸ”´ú z @ r®   z2
+Vortex(5) cross + DEMA10/35 cross | 10m | candle ú%H:%Mú
+)r   r“   rÒ   r”   ÚaddrÎ   )
+r—   Úseenr˜   r;   ÚhitsÚsentr   r¼   rJ   r»   Úinfos
+              r   Ú	scan_oncerç   …   sý   € Ü	˜AÓ	ð < "ØŸ6™6¤$¨¯
+©
+«Ó5Ö;aº’Ð;ˆÐ;÷<à
+€DØ%)ò RÑ!ˆˆT4˜˜TØtÐ
+ Ñ
+$ hØ‰#t˜TÐ"Ô# T¨Q¡Y TÜ
+˜˜eš
+‰f¨Ð
+0°°$°°q¸¸¸SÀÀCÀÐH{ð  }Að  BGð  |Hð  HJð  KOð  JPð  Qõ  	Rð Rð €Kùò
+ <÷<ð <ús    Œ'B%³ B »B ¿B%Â B%Â%B. Ú__main__z
+symbols.txtú#z
+not found:ri   zmomentum ranked:z2WARNING: momentum data unavailable, filter skippedÚ
+LOOP_UNTILr„   rª   é   rÔ   é(   z
+market closedz
+signals sent:ú:ÚNOTIFY_STARTu   âœ… Vortex scanner started (z stocks)TrÕ   )Ú secondsrà   z scan z done, total signals )Úflushz
+scan errorÚ
+NOTIFY_ENDu   ðŸ“Š Session done: z scans, z signals)N)PÚosÚtimer&   r$   ÚioÚsysr!   ÚpandasrQ   r   r   Úzoneinfor   Úconcurrent.futuresr   r   Ú environÚTOKENrÌ   r	   rP   ÚVORTEX_NÚfloatÚgetenvr
+   r^   r   r.   rg   rs   r{   r|   r}   Úsplitr~   r€   rÚ   r´   r³   r   r   r§   rÇ   rÎ   rÒ   rÝ   rç   Ú__name__ÚopenÚstripÚ
+startswithÚupperr(   r—   Ú missingr‹   Úupdaterˆ   ÚuntilÚsetrã   ÚtotalÚscansr9   Ú weekdayÚyearÚmonthÚdayÚexitr“   r;   r,   r   rÃ   ÚnxtÚsleeprH   rÛ   rŠ   rz   )r-   s   0r   ú<module>r     sú  ðß <× <× <× <ß (Ý Ý 1áˆ~Ó€Ø
+
+‰
+>Ñ"€Ø—*‘*˜ZÑ(¨"¯*©*°YÑ*?€€ˆ Ø! % Ð)Ð5GÑH€Ø
+€ÙIB—I‘I˜m¨VÓ4Ó5€
+Ø €r‡yyÓ  Ñ $€â 8òTòMð  ó ^ò
+4ñ —‘˜: uÓ-Ó
+.€Ù
+—‘˜8 UÓ+Ó
+,€Ø
+ˆ29‰9W˜jÓ
+)×
+/Ñ
+/°Ó
+4€Ù
+—‘˜9 eÓ,Ó
+-€ Ù
+ˆyˆry‰y˜ tÓ,Ó
+-€ Ø€ò	3òJò ó#jòJ{ò*òYò
+ð ˆzÓÙ*.¨}Ó*=Öe QÀÇÁÅÐST×S_ÑS_Ð`cÕSdˆqw‰w‹y‰Õ Òe€GÙ˜gÓ&M€Dˆ'Ù ‘l GÔ,Ø ‚{Ø
+
+‰
+‘> $Ó'Ô(©%Ð0BÁCÈÃHÔ*MÙ‘EÐNÔOØˆBI‰IlÓ#€EÙ›  1Ð€Dˆ%Ù
+Ù‹EˆÙ˜Ÿ™› qš±¸!¿&¹&ÀÇÁÈÏÉÈqÐQSÓ1TÐXYô  2BÑ]eÐfg×flÑflÐmn×mtÑmtÐuv×uzÑuzÐ{}ð  Aó  ^Bô  2BÙ/Ô" H C§H¡H¤JÙ
+ˆo™y¨¨tÓ4Ô5°x°s·x±x´zÙ
+ˆsE—K‘K Ó$Ó
+%D€A€qØ €r‡yyÓ   CÒ '©Ð.JÉ3ÈtË9È+ÐU]Ð,^Ô)_Ø
+Ù‹EˆØy‰y˜a¨°!ÀˆyÓCˆÙ˜‹mˆØ
+$Š;˜!Ÿ)™)›+¨š/¨5Øˆ
+‰
+‘3q˜3¡°2Ô!6Ñ6¹»Ñ>×MÑMÓOÓPÔQð	/Ø‘Y˜t TÓ*Ñ*ˆE¨E°Q©J¨EÙ‘S“U˜5M ¨ wÐ.CÀEÀ7ÐKÐSWÕXð 
+ð €r‡yyÓ  #Ò %¡rÐ,?À¸wÀhÈuÈgÐU]Ð*^Õ'_Ð %ð7 ùÚeøð0 ò 	/Ù, ¨×.Ò.ûð	/ús*   Å%OÅ;OÆ
+ OÎ)O ÏO8Ï#
+O3Ï3O8
