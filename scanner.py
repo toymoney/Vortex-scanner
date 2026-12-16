@@ -1,4 +1,4 @@
-import os, gzip, json, io, sys, requests, pandas as pd
+import os, time, gzip, json, io, sys, requests, pandas as pd
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor
@@ -69,15 +69,43 @@ def scan(item):
     except Exception as e:
         print("ERR", sym, e); return None
 
+def next_close(t):
+    open_ = t.replace(hour=9, minute=15, second=0, microsecond=0)
+    if t < open_: return open_ + timedelta(minutes=10)
+    return open_ + timedelta(minutes=10 * (int((t - open_).total_seconds() // 600) + 1))
+
+def scan_once(keys, seen):
+    with ThreadPoolExecutor(8) as ex:
+        hits = [h for h in ex.map(scan, keys.items()) if h]
+    sent = 0
+    for sym, side, last, px in hits:
+        if (sym, side, last) in seen: continue
+        seen.add((sym, side, last)); sent += 1
+        tg(f"{'🟢' if side=='BUY' else '🔴'} {side} {sym} @ {px:.2f}\nVortex(5) cross + DEMA10/35 cross | 10m | candle {last:%H:%M}")
+    return sent
+
 if __name__ == "__main__":
-    t = now()
-    if not TEST and (t.weekday() > 4 or not (datetime(t.year,t.month,t.day,9,25) <= t <= datetime(t.year,t.month,t.day,15,40))):
-        print("market closed"); sys.exit()
     symbols = [s.strip().upper() for s in open("symbols.txt") if s.strip() and not s.startswith("#")]
     keys, missing = load_keys(symbols)
     if missing: print("not found:", missing)
-    with ThreadPoolExecutor(8) as ex:
-        hits = [h for h in ex.map(scan, keys.items()) if h]
-    for sym, side, last, px in hits:
-        tg(f"{'🟢' if side=='BUY' else '🔴'} {side} {sym} @ {px:.2f}\nVortex(5) cross + DEMA10/35 cross | 10m | candle {last:%H:%M}")
-    print(f"scanned {len(keys)}, signals {len(hits)}")
+    until = os.getenv("LOOP_UNTIL")          # e.g. "12:30" IST -> run continuously until then
+    seen, total, scans = set(), 0, 0
+    if not until:                            # single scan (manual / test)
+        t = now()
+        if not TEST and (t.weekday() > 4 or not (datetime(t.year,t.month,t.day,9,25) <= t <= datetime(t.year,t.month,t.day,15,40))):
+            print("market closed"); sys.exit()
+        print("signals sent:", scan_once(keys, seen)); sys.exit()
+    h, m = map(int, until.split(":"))
+    if os.getenv("NOTIFY_START") == "1": tg(f"✅ Vortex scanner started ({len(keys)} stocks)")
+    while True:
+        t = now()
+        stop = t.replace(hour=h, minute=m, second=0, microsecond=0)
+        nxt = next_close(t)
+        if nxt >= stop or t.weekday() > 4: break
+        time.sleep(max(0, (nxt + timedelta(seconds=25) - now()).total_seconds()))
+        try:
+            total += scan_once(keys, seen); scans += 1
+            print(f"{now():%H:%M} scan {scans} done, total signals {total}", flush=True)
+        except Exception as e:
+            print("scan error", e, flush=True)
+    if os.getenv("NOTIFY_END") == "1": tg(f"📊 Session done: {scans} scans, {total} signals")
