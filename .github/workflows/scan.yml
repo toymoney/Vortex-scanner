@@ -3,7 +3,12 @@ on:
   schedule:
     - cron: "50 3 * * 1-5"   # 09:20 IST -> session 1 (till 12:30)
     - cron: "25 6 * * 1-5"   # 11:55 IST -> session 2 (12:30 - 15:35); idle wait until start
-  workflow_dispatch:         # manual = one test scan, ignores market hours
+  workflow_dispatch:
+    inputs:
+      loop_until:
+        description: "Run continuously until HH:MM IST (e.g. 15:35). Blank = one test scan"
+        required: false
+        default: ""
 concurrency:
   group: scan-${{ github.event.schedule || 'manual' }}
   cancel-in-progress: false
@@ -29,9 +34,9 @@ jobs:
           PY
       - run: python scanner.py
         env:
-          TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
-          LOOP_UNTIL: ${{ github.event.schedule == '50 3 * * 1-5' && '12:30' || github.event.schedule == '25 6 * * 1-5' && '15:35' || '' }}
-          NOTIFY_START: ${{ github.event.schedule == '50 3 * * 1-5' && '1' || '' }}
+          TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.loop_until == '' && '1' || '' }}
+          LOOP_UNTIL: ${{ github.event.schedule == '50 3 * * 1-5' && '12:30' || github.event.schedule == '25 6 * * 1-5' && '15:35' || github.event.inputs.loop_until || '' }}
+          NOTIFY_START: ${{ (github.event.schedule == '50 3 * * 1-5' || github.event.inputs.loop_until != '') && '1' || '' }}
           NOTIFY_END: ${{ github.event.schedule == '25 6 * * 1-5' && '1' || '' }}
           UPSTOX_TOKEN: ${{ secrets.UPSTOX_TOKEN }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
