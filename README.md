@@ -16,3 +16,7 @@ Test anytime: Actions > vortex-dema-scan > Run workflow (set TEST_MODE=1 locally
 - DONCHIAN_T (10) S1 price must break prior 10-candle high/low; 0 = off
 - S2_ENABLED (1), S2_VMAX (1.0), S2_DONCHIAN (0)
 - SIDES (BUY,SELL)
+
+## Backtest
+`backtest.py` (workflow vortex-dema-backtest, runs every Saturday + manual) replays S1/S2 on the last ~30 days of 10m data for all symbols,
+compares filter presets and sends the report + backtest_signals.csv to Telegram.
