@@ -36,3 +36,7 @@ precede a bigger next-hour move, and does the first close outside the squeeze bo
 ## EOD "before the move" test
 `eod_edge_test.py` (workflow eod-before-move-test, Saturdays + manual): signals computed at the close (volume thrust, 52-week breakout,
 upper-circuit-ish, dry-up-then-thrust) on ALL liquid NSE stocks, ~3 years of daily data; reports what happens next day. Needs orb_test.py.
+
+## Signal C live alerts (eod-live workflow)
+`eod_live.py`: evening watchlist (stocks up >= 4.8% that closed at the high) -> 09:16 BUY LIST (only stocks with open gap <= 2%: buy limit, SL-M trigger, target) -> 15:25 paper-trade result.
+Optional TRACK=1: target-hit alerts + 15:10 square-off reminder. SL_PCT default 5 (tighter stops get hit by normal dips - see eod_signals analysis). State is committed to `state/`. Needs orb_test.py and eod_edge_test.py.
