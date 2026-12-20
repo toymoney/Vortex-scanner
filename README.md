@@ -28,3 +28,7 @@ and end-of-day reversal, net of COST_PCT (default 0.10), report + trades CSV to 
 ## Line-break bias + Supertrend test
 `lbs_test.py` (workflow linebreak-supertrend-test, Saturdays + manual): last colour of the 1-min 3-line-break chart sets the next day's bias,
 Supertrend(10,1.4) flip on 5-min triggers entry, target 1.5% / stop 1%, flat 15:15. Needs orb_test.py (shared 1-min fetch).
+
+## Intraday squeeze test
+`sqz_test.py` (workflow squeeze-test, Saturdays + manual): does a 5-min volatility contraction (ATR10 <= 0.6 x ATR75 for >= 6 bars)
+precede a bigger next-hour move, and does the first close outside the squeeze box give direction? Compared with plain range breakouts. Needs orb_test.py.

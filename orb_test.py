@@ -2,7 +2,7 @@
   A) Opening-Range Breakout on "stocks in play" (Zarattini-Barbon-Aziz): 5-min range, trade the break in the direction
      of the first 5-min candle, rank stocks by opening volume vs normal, targets of 1% or more.
   B) End-of-day reversal (stock level): fade the biggest movers (vs previous close) in the last 30 minutes."""
-import os, requests, numpy as np, pandas as pd
+import os, time, requests, numpy as np, pandas as pd
 from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor
 import scanner as sc
@@ -12,9 +12,22 @@ TOPN = int(os.getenv("TOPN", "10"))              # stocks in play traded per day
 BT_DAYS = 30
 EXIT_MIN = 15 * 60 + 15                          # ORB: flat by 15:15
 
+def _get(url):
+    """GET with retries (rate limits / transient errors / empty replies); returns {} if nothing usable."""
+    for k in range(4):
+        try:
+            r = requests.get(url, headers=sc.HDR, timeout=60)
+            if r.status_code == 200:
+                j = r.json()
+                if j.get("data", {}).get("candles"): return j
+            elif r.status_code not in (429, 500, 502, 503, 504): return {}
+        except Exception: pass
+        time.sleep(1.5 * (k + 1))
+    return {}
+
 def fetch_1m_raw(key):
     to = sc.now().date(); frm = to - timedelta(days=BT_DAYS)
-    r = requests.get(f"https://api.upstox.com/v2/historical-candle/{key}/1minute/{to}/{frm}", headers=sc.HDR, timeout=60).json()
+    r = _get(f"https://api.upstox.com/v2/historical-candle/{key}/1minute/{to}/{frm}")
     df = pd.DataFrame(r.get("data", {}).get("candles", []), columns=["t","o","h","l","c","v","oi"])
     if df.empty: return df
     df["t"] = pd.to_datetime(df["t"], utc=True).dt.tz_convert(sc.IST).dt.tz_localize(None)
@@ -22,7 +35,7 @@ def fetch_1m_raw(key):
 
 def fetch_daily_full(key):
     to = sc.now().date(); frm = to - timedelta(days=70)
-    r = requests.get(f"https://api.upstox.com/v2/historical-candle/{key}/day/{to}/{frm}", headers=sc.HDR, timeout=60).json()
+    r = _get(f"https://api.upstox.com/v2/historical-candle/{key}/day/{to}/{frm}")
     c = r.get("data", {}).get("candles", [])
     df = pd.DataFrame([x[1:6] for x in c], columns=["o","h","l","c","v"], index=pd.to_datetime([x[0][:10] for x in c]))
     return df.sort_index()
