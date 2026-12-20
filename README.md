@@ -20,3 +20,7 @@ Test anytime: Actions > vortex-dema-scan > Run workflow (set TEST_MODE=1 locally
 ## Backtest
 `backtest.py` (workflow vortex-dema-backtest, runs every Saturday + manual) replays S1/S2 on the last ~30 days of 10m data for all symbols,
 compares filter presets and sends the report + backtest_signals.csv to Telegram.
+
+## ORB / end-of-day reversal test
+`orb_test.py` (workflow orb-eod-test, Saturdays + manual): Opening Range Breakout on stocks in play (targets 1% / 1.5% / 2% / none)
+and end-of-day reversal, net of COST_PCT (default 0.10), report + trades CSV to Telegram.
