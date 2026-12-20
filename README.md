@@ -24,3 +24,7 @@ compares filter presets and sends the report + backtest_signals.csv to Telegram.
 ## ORB / end-of-day reversal test
 `orb_test.py` (workflow orb-eod-test, Saturdays + manual): Opening Range Breakout on stocks in play (targets 1% / 1.5% / 2% / none)
 and end-of-day reversal, net of COST_PCT (default 0.10), report + trades CSV to Telegram.
+
+## Line-break bias + Supertrend test
+`lbs_test.py` (workflow linebreak-supertrend-test, Saturdays + manual): last colour of the 1-min 3-line-break chart sets the next day's bias,
+Supertrend(10,1.4) flip on 5-min triggers entry, target 1.5% / stop 1%, flat 15:15. Needs orb_test.py (shared 1-min fetch).
