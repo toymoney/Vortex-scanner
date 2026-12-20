@@ -1,0 +1,41 @@
+name: eod-live
+on:
+  schedule:
+    - cron: "25 3 * * 1-5"    # 08:55 IST  opening alert at 09:16 + target-hit tracking until 12:30
+    - cron: "5 7 * * 1-5"     # 12:35 IST  target-hit tracking until 15:10 + square-off reminder
+    - cron: "55 9 * * 1-5"    # 15:25 IST  paper-trade result
+    - cron: "50 10 * * 1-5"   # 16:20 IST  evening watchlist
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "evening | morning | track | close"
+        default: "evening"
+permissions:
+  contents: write
+concurrency:
+  group: eod-live-state
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python eod_live.py
+        env:
+          MODE: ${{ github.event.schedule == '25 3 * * 1-5' && 'morning' || github.event.schedule == '5 7 * * 1-5' && 'track' || github.event.schedule == '55 9 * * 1-5' && 'close' || github.event.schedule == '50 10 * * 1-5' && 'evening' || github.event.inputs.mode }}
+          SL_PCT: "5.0"        # SL-M distance below the buy limit (%)
+          CHASE_PCT: "0.3"     # buy limit = open + this %
+          TRACK: "0"            # "1" = also send target-hit alerts + 15:10 square-off reminder (uses many Actions minutes)
+          UPSTOX_TOKEN: ${{ secrets.UPSTOX_TOKEN }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+      - name: Save state
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || (git commit -m "state update" && git pull --rebase && git push)
