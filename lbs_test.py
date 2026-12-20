@@ -9,7 +9,7 @@ import os, requests, numpy as np, pandas as pd
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import scanner as sc
-from orb_test import fetch_1m_raw
+from orb_test import fetch_1m_raw, fetch_daily_full
 
 COST = float(os.getenv("COST_PCT", "0.10"))
 TP = float(os.getenv("TP_PCT", "1.5")); SL = float(os.getenv("SL_PCT", "1.0"))
@@ -66,7 +66,7 @@ def simulate(side, entry, H, L, C, M, i0):
         last = C[j]
     return side * (last - entry) / entry * 100 - COST, "E"
 
-def stock_trades(sym, m1):
+def stock_trades(sym, m1, dd):
     m1 = m1.between_time("09:15", "15:29")
     if len(m1) < 1000: return []
     colr = linebreak(m1.c.values)
@@ -81,6 +81,12 @@ def stock_trades(sym, m1):
     for k, d in enumerate(dates):
         if k < 2: continue                                # warm-up for line break + supertrend
         bias = last_col[dates[k - 1]]
+        prior = dd[dd.index < pd.Timestamp(d)]
+        if len(prior) < 15: continue
+        trr = pd.concat([prior.h - prior.l, (prior.h - prior.c.shift()).abs(), (prior.l - prior.c.shift()).abs()], axis=1).max(axis=1)
+        atrp = trr.iloc[-14:].mean() / prior.c.iloc[-1] * 100                       # 14-day ATR as % of price
+        day_open = m1.o.values[np.where(dts1 == d)[0][0]]
+        gap = (day_open / prior.c.iloc[-1] - 1) * 100
         sel = np.where(t5.date == d)[0]
         flips = []
         for i in sel:
@@ -97,7 +103,7 @@ def stock_trades(sym, m1):
             i0 = np.searchsorted(t1, t5[i] + pd.Timedelta(minutes=4))   # last 1-min candle of the flip bar
             if i0 >= len(t1) or M[i0] != end_min - 1: continue
             pnl, how = simulate(side, C[i0], H, L, C, M, i0)
-            out.append(dict(variant=name, date=d, sym=sym, side="BUY" if side > 0 else "SELL", bias="green" if bias > 0 else "red", pnl=pnl, exit=how))
+            out.append(dict(variant=name, date=d, sym=sym, side="BUY" if side > 0 else "SELL", bias="green" if bias > 0 else "red", atrp=atrp, gap=gap, pnl=pnl, exit=how))
     return out
 
 def summarize(tr, label, ndays):
@@ -117,23 +123,32 @@ def main():
     keys, _ = sc.load_keys(symbols)
     with ThreadPoolExecutor(8) as ex:
         m1 = dict(zip(keys, ex.map(fetch_1m_raw, keys.values())))
+        dl = dict(zip(keys, ex.map(fetch_daily_full, keys.values())))
     rows = []
     for s, df in m1.items():
-        try: rows += stock_trades(s, df)
+        try: rows += stock_trades(s, df, dl[s])
         except Exception as e: print("ERR", s, e)
     T = pd.DataFrame(rows)
     if T.empty: send("LBS TEST: no trades"); return
     ndays = T.date.nunique()
     be = (SL + COST) / (TP + SL) * 100
     L = [f"LINE-BREAK BIAS + SUPERTREND(10,1.4) TEST | {ndays} sessions | target {TP}% stop {SL}% | cost {COST:.2f}% | break-even win rate ~{be:.0f}%", ""]
-    for v in ("RULE (flip with bias)", "ANY flip, bias ignored", "REVERSE (flip against bias)"):
-        d = T[T.variant == v]
-        L.append(summarize(d, v, ndays))
-        for b in ("red", "green"):
-            L.append("   " + summarize(d[d.bias == b], f"after {b} last line -> {'SELL' if b=='red' else 'BUY'} side" if v.startswith("RULE") else f"bias {b}", ndays))
+    slices = [("ALL stocks", T.atrp >= 0), ("ATR>=2.0% of price", T.atrp >= 2.0), ("ATR>=2.5%", T.atrp >= 2.5), ("ATR>=3.0%", T.atrp >= 3.0),
+              ("gap >=1% (either way)", T.gap.abs() >= 1.0), ("gap >=2%", T.gap.abs() >= 2.0),
+              ("ATR>=2.5% AND gap>=1%", (T.atrp >= 2.5) & (T.gap.abs() >= 1.0))]
+    short = {"RULE (flip with bias)": "RULE", "ANY flip, bias ignored": "ANY ", "REVERSE (flip against bias)": "REV "}
+    for name, m in slices:
+        sub = T[m]
+        L.append(f"[{name}] stock-days: {sub[sub.variant.str.startswith('RULE')].shape[0]}")
+        for v in short:
+            L.append("  " + summarize(sub[sub.variant == v], short[v], ndays))
+        L.append("")
+    best = T[T.variant.str.startswith("RULE") & (T.atrp >= 2.5)]
+    if not best.empty:
+        L.append("RULE with ATR>=2.5% by side: " + " | ".join(f"{sd}: n={len(g)} net {g.pnl.mean():+.3f}%" for sd, g in best.groupby("side")))
     L += ["", "Rules: 3-line-break on 1-min closes (colour of last line of previous day), Supertrend ATR(10) x1.4 on 5-min candles,",
           "entry at the close of the flip candle (09:20-14:30), exit target/stop on 1-min candles (stop first if both), else 15:15. One trade per stock per day.",
-          "Need net > 0 in both halves and |dayT| > 2 before trusting it. 20 sessions is a small sample."]
+          "Need net > 0 in both halves and |dayT| > 2 before trusting it. Slices are chosen after seeing the data, so a good-looking one is partly luck."]
     text = "\n".join(L); print(text); send(text, T.to_csv(index=False).encode())
 
 if __name__ == "__main__":
