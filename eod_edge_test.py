@@ -48,17 +48,21 @@ def features(df):
     f["D"] = (dry <= .6) & (vr >= 2) & (ret >= .02)
     o1, h1, l1, c1 = o.shift(-1), h.shift(-1), l.shift(-1), c.shift(-1)
     f["gap"] = (o1 / c - 1) * 100; f["oh"] = (h1 / o1 - 1) * 100; f["ol"] = (l1 / o1 - 1) * 100; f["oc"] = (c1 / o1 - 1) * 100
-    stop, tp = l1 <= o1 * (1 - SL / 100), h1 >= o1 * (1 + TP / 100)
-    f["pnl"] = np.where(stop, -SL, np.where(tp, TP, f.oc)) - COST
+    f["pnl"] = np.where(h1 >= o1 * (1 + TP / 100), TP, f.oc) - COST     # limit sell at +TP%, else sell at the close (exact, no stop)
+    f["ocn"] = f.oc - COST                                             # plain open -> close, net of cost
     ok = (turn >= MIN_TURNOVER) & (c >= 20) & ret.abs().lt(.22) & f.gap.abs().lt(22) & f.pnl.notna()
     return f[ok]
 
+def tstat(d, col):
+    dm = d.groupby(level=0)[col].mean()
+    return dm.mean() / (dm.std() / np.sqrt(len(dm))) if len(dm) > 2 else float("nan")
+
 def line(d, label, ndays, cut):
     if d.empty: return f"{label}: no signals"
-    dm = d.groupby(level=0).pnl.mean(); t = dm.mean() / (dm.std() / np.sqrt(len(dm))) if len(dm) > 2 else float("nan")
-    a, b = d[d.index < cut].pnl, d[d.index >= cut].pnl
+    e, l = d[d.index < cut], d[d.index >= cut]
     return (f"{label}: n={len(d)} ({len(d)/ndays:.1f}/day) | gap {d.gap.mean():+.2f}% | best move after open +{d.oh.mean():.2f}% (>=1.5% in {100*(d.oh>=1.5).mean():.0f}%) | "
-            f"open->close {d.oc.mean():+.2f}% | target/stop sim net {d.pnl.mean():+.3f}% [early {a.mean():+.3f}, late {b.mean():+.3f}] dayT {t:+.1f}")
+            f"open->close net {d.ocn.mean():+.2f}% [early {e.ocn.mean():+.2f}, late {l.ocn.mean():+.2f}] t={tstat(d,'ocn'):+.1f} | "
+            f"limit +{TP}% else close: {d.pnl.mean():+.2f}% [early {e.pnl.mean():+.2f}, late {l.pnl.mean():+.2f}] t={tstat(d,'pnl'):+.1f}")
 
 def send(text, csv=None):
     for i in range(0, len(text), 3900):
@@ -79,10 +83,20 @@ def main():
     for k, name in (("A", "A volume thrust"), ("B", "B 52w breakout"), ("C", "C upper-circuit-ish"), ("D", "D dry-up then thrust")):
         d = F[F[k]]
         L.append(line(d, name, ndays, cut))
-        L.append("   " + line(d[d.gap <= 2], "buy only if open gap <= 2%", ndays, cut).replace("buy only if open gap <= 2%: ", "if open gap <= 2%: "))
-        L.append("   " + line(d[(d.gap > 2)], "open gap > 2% (likely unbuyable/chasing)", ndays, cut).replace("open gap > 2% (likely unbuyable/chasing): ", "gap > 2%: "))
-    L += ["", f"Sim: buy at next open, target {TP}%, stop {SL}%, else close; stop checked first when both touched (daily bars). Corporate-action jumps (>22%) removed.",
-          "Trust only: early AND late halves positive, |dayT| > 2, and clearly above the baseline row. Gap-ups above ~5% are usually circuit-locked and not buyable."]
+        L.append("   " + line(d[d.gap <= 2], "if open gap <= 2%", ndays, cut))
+    c = F[F.C & (F.gap <= 2)]
+    L += ["", "FOCUS: C (up >=4.8%, closed at the high) bought only if next open gap <= 2%"]
+    for lo, hi in ((-99, 0), (0, 1), (1, 2)):
+        L.append("   " + line(c[(c.gap > lo) & (c.gap <= hi)], f"open gap {lo if lo > -99 else '<'}..{hi}%", ndays, cut))
+    for lo, hi, nm in ((4.8, 7, "day move 4.8-7%"), (7, 12, "day move 7-12%"), (12, 22, "day move 12-22%")):
+        L.append("   " + line(c[(c.ret * 100 >= lo) & (c.ret * 100 < hi)], nm, ndays, cut))
+    if len(c):
+        L.append("   slippage check (open->close net per trade): " + " | ".join(f"extra cost {x:.1f}% -> {c.ocn.mean() - x:+.2f}%" for x in (0.0, 0.2, 0.4, 0.8)))
+        L.append(f"   share of C signals that closed up next day: {100*(c.oc>0).mean():.0f}% (baseline {100*(F.oc>0).mean():.0f}%)")
+    L += ["", f"Outcomes: buy at the next open; 'limit +{TP}% else close' = sell at +{TP}% if the day's high reaches it, otherwise at the close (no stop, so no ordering guesswork).",
+          "A stop-loss version was dropped: with daily bars it must assume the stop is hit first, which makes every row look about 0.4% worse than reality. Corporate-action jumps (>22%) removed.",
+          "Trust only: early AND late halves positive, |t| > 2, and clearly above the baseline row.",
+          "Caveats: stock list = today's listed stocks (survivorship bias); small caps have wide spreads and slippage; check the stock is not trade-to-trade/ASM before acting."]
     text = "\n".join(L); print(text)
     send(text, F[F.A | F.B | F.C | F.D].reset_index().to_csv(index=False).encode())
 
