@@ -32,3 +32,7 @@ Supertrend(10,1.4) flip on 5-min triggers entry, target 1.5% / stop 1%, flat 15:
 ## Intraday squeeze test
 `sqz_test.py` (workflow squeeze-test, Saturdays + manual): does a 5-min volatility contraction (ATR10 <= 0.6 x ATR75 for >= 6 bars)
 precede a bigger next-hour move, and does the first close outside the squeeze box give direction? Compared with plain range breakouts. Needs orb_test.py.
+
+## EOD "before the move" test
+`eod_edge_test.py` (workflow eod-before-move-test, Saturdays + manual): signals computed at the close (volume thrust, 52-week breakout,
+upper-circuit-ish, dry-up-then-thrust) on ALL liquid NSE stocks, ~3 years of daily data; reports what happens next day. Needs orb_test.py.
