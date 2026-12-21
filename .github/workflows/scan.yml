@@ -38,6 +38,15 @@ jobs:
           LOOP_UNTIL: ${{ github.event.schedule == '50 3 * * 1-5' && '12:30' || github.event.schedule == '25 6 * * 1-5' && '15:35' || github.event.inputs.loop_until || '' }}
           NOTIFY_START: ${{ (github.event.schedule == '50 3 * * 1-5' || github.event.inputs.loop_until != '') && '1' || '' }}
           NOTIFY_END: ${{ github.event.schedule == '25 6 * * 1-5' && '1' || '' }}
+          VORTEX_ZONE: "0.40"     # how close to 1.0 the Vortex cross must be (default 0.25; bigger = looser)
+          VOL_MULT: "1.0"         # volume vs average (default 1.2; 0 = off)
+          MIN_RR: "0.5"           # minimum reward:risk (default 0.8; 0 = off)
+          MOM_TOP: "1"            # momentum rank filter (default 0.4; 1 = off)
+          DONCHIAN_T: "2"         # breakout-of-recent-range filter (default 10; 0 = off)
+          S2_VMAX: "1.2"          # strategy 2: Vortex level limit (default 1.0)
+          SIDES: "BUY,SELL"       # use "BUY" for long-only
           UPSTOX_TOKEN: ${{ secrets.UPSTOX_TOKEN }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
+                  
+          
